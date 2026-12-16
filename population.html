@@ -1,10 +1,111 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Population &amp; Demography | North Korea Health Data Hub</title><meta name="description" content="Explore North Korea’s population and life expectancy over time, alongside indicators of age structure, fertility and mortality."/><link rel="stylesheet" href="assets/css/style.css"/><script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body data-category="population"><header class="site-header"><div class="container">
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Population &amp; Demography | North Korea Health Data Hub</title><meta name="description" content="North Korea health data on population &amp; demography. Population by age and sex, births, fertility, life expectancy and dependency ratios."/><link rel="stylesheet" href="assets/css/style.css"/><link rel="stylesheet" href="topics.css"/></head><body data-category="population"><header class="site-header"><div class="container">
 <nav class="nav">
   <a class="brand" href="index.html">North Korea Health Data Hub <span>IHSAK · Korea University</span></a>
   <div class="nav-links">
-    <a href="index.html">Home</a><a href="all-indicators.html">All indicators</a><a href="methods.html">Methods</a><a href="about.html">About</a>
+    <a href="index.html">Home</a><a href="all-indicators.html">All indicators</a><a href="explorer.html">Data explorer</a><a href="methods.html">Methods</a><a href="about.html">About</a>
   </div>
 </nav>
-<div class="page-title" style="color:white;"><div class="breadcrumb" style="color:rgba(255,255,255,.72);"><a href="index.html">Home</a> / <span id="breadcrumbCurrent">Population &amp; Demography</span></div><h1 id="categoryTitle">Population &amp; Demography</h1><p id="categoryDescription" style="color:rgba(255,255,255,.86);">Population, age structure, fertility, mortality, and life expectancy.</p></div></div></header><main class="main"><div class="container"><section class="section"><div class="grid grid-4"><div class="card"><div class="stat-label">Indicators in category</div><div class="stat-value" id="categoryIndicatorCount">—</div><div class="stat-note">Candidate World Bank indicators</div></div><div class="card"><div class="stat-label">Available for PRK</div><div class="stat-value" id="availableCount">0</div><div class="stat-note">Indicators with non-missing values</div></div><div class="card"><div class="stat-label">Observations loaded</div><div class="stat-value" id="observationCount">0</div><div class="stat-note">Annual non-missing values</div></div><div class="card"><div class="stat-label">Loading status</div><div class="stat-value" id="loadingStatus" style="font-size:26px;">Ready</div><div class="stat-note" id="loadingNote">Waiting</div></div></div><div class="progress" style="margin-top:16px;"><div class="progress-bar" id="progressBar"></div></div></section><section class="section" id="explorer"><div class="section-head"><div><h2>Indicator view</h2><p>Select an indicator to see the latest available value and time trend for North Korea.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-light" onclick="downloadCategoryCatalog()">Download catalog</button><button class="btn btn-panel" onclick="downloadCategoryCSV()">Download CSV</button></div></div><div class="grid grid-2"><div class="card"><select id="indicatorSelect"></select><div class="card" style="background:#fbfbfc;margin-top:14px;"><div class="stat-label">Latest value</div><div class="stat-value" id="selectedValue">Loading</div><div class="stat-note" id="selectedMeta">Choose an indicator</div></div></div><div class="card chart-panel"><h3 id="chartTitle" style="margin:0 0 4px;">Indicator trend</h3><p class="stat-note" id="chartNote" style="margin:0 0 14px;">Annual values</p><canvas id="indicatorChart"></canvas></div></div></section><section class="section"><div class="section-head"><div><h2>Indicator table</h2><p>Click a row to visualize that indicator.</p></div></div><div class="controls"><input class="input" id="searchInput" placeholder="Search indicator or code"/><select id="statusFilter"><option value="all">All statuses</option><option value="available">Available data</option><option value="limited">Limited data</option><option value="none">No data</option></select><button class="btn btn-light" onclick="loadCategoryData()">Reload</button><button class="btn btn-panel" onclick="downloadCategoryCSV()">CSV</button></div><div class="table-wrap"><table><thead><tr><th>Indicator</th><th>Code</th><th>Status</th><th>Latest value</th><th>Latest year</th><th>Years</th><th>Obs.</th></tr></thead><tbody id="indicatorTableBody"><tr><td colspan="7">Loading indicators...</td></tr></tbody></table></div></section></div></main>
-<footer class="footer"><div class="container"><div class="footer-title">North Korea Health Data Hub | IHSAK, Korea University</div><div>Prototype for discussion and development. Values retrieved from open-source APIs should be reviewed before official publication.</div></div></footer>
-<script src="assets/js/catalog.js"></script><script src="assets/js/category.js"></script></body></html>
+<div class="page-title" style="color:white;"><div class="breadcrumb" style="color:rgba(255,255,255,.72);"><a href="index.html">Home</a> / <span id="breadcrumbCurrent">Population &amp; Demography</span></div><h1 id="categoryTitle">Population &amp; Demography</h1><p id="categoryDescription" style="color:rgba(255,255,255,.86);">Population by age and sex, births, fertility, life expectancy and dependency ratios.</p></div></div></header>
+<main class="main">
+  <div class="container">
+    <noscript>Enable JavaScript to view the saved series and download the data.</noscript>
+    <p id="dataError" role="alert" hidden></p>
+    <div id="topicContent" hidden>
+      <section class="summary" aria-label="North Korea coverage before filtering">
+        <div><strong id="categoryIndicatorCount"></strong>Series in catalog</div>
+        <div><strong id="availableCount"></strong>With PRK values</div>
+        <div><strong id="observationCount"></strong>Observations</div>
+        <div><strong id="providerCount"></strong>Providers</div>
+      </section>
+      
+      <section id="explorer" aria-label="Search and view indicators">
+        <div class="filters">
+          <label class="query">Search<input type="search" class="input" id="searchInput" placeholder="Indicator, code or unit"></label>
+          
+          <label>Source<select id="sourceFilter"><option value="">All sources</option></select></label>
+          <label>Sex<select id="sexFilter"><option value="">All groups</option></select></label>
+          <label>Coverage<select id="statusFilter">
+            <option value="all">Any coverage</option>
+            <option value="data">Any data</option>
+            <option value="available">5+ years</option>
+            <option value="limited">1–4 years</option>
+            <option value="none">No data</option>
+          </select></label>
+          <button class="clear" id="resetFilters">Reset</button>
+        </div>
+        <div class="results-head">
+          <span role="status" id="resultsCount"></span>
+          <div class="actions">
+            <button class="btn btn-light" id="catalogDownload">Catalog JSON</button>
+            <button class="btn btn-panel" id="filteredDownload">Download filtered CSV</button>
+          </div>
+        </div>
+        <div id="selection" class="card">
+          <label for="indicatorSelect">Selected series</label>
+          <select id="indicatorSelect"></select>
+          <div class="focus-grid">
+            <div class="reading">
+              <div id="selectedMeta"></div>
+              <h2 id="chartTitle"></h2>
+              <div id="selectedValue" class="stat-value"></div>
+              <div id="selectedUnit"></div>
+              <p id="selectedBounds"></p>
+              <a id="explorerLink" class="text-link">Open in data explorer ↗</a>
+            </div>
+            <div class="plot">
+              <div id="chartReadout"></div>
+              <div id="indicatorChart"></div>
+              <div class="stat-note" id="chartNote"></div>
+            </div>
+          </div>
+          <details id="seriesDetails">
+            <summary>Source and definitions</summary>
+            <dl id="metadata"></dl>
+          </details>
+          <details id="annualDetails">
+            <summary>Annual values and bounds</summary>
+            <button class="btn btn-light" id="singleDownload">Download this series CSV</button>
+            <div class="annual-wrap">
+              <table aria-label="Annual observations for the selected series">
+                <thead><tr><th>Year</th><th>Value</th><th>Lower bound</th><th>Upper bound</th></tr></thead>
+                <tbody id="annualRows"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="catalog" aria-labelledby="tableTitle">
+        <h2 id="tableTitle">Indicator table</h2>
+        <p>Select a row to view its trend. Coverage shows the first and last years with data. Some years may be missing. A dash means the value is unavailable. A zero is a recorded value.</p>
+        <details id="refreshOptions">
+          <summary>Check the World Bank API for updates</summary>
+          <p>Refresh all World Bank series on this page for this session only. Successful responses with values replace the saved series here. Empty or failed responses leave the saved values in place. Other sources and the data explorer keep their saved data.</p>
+          <div class="actions">
+            <button class="btn btn-light" id="refreshWB">Refresh World Bank data</button>
+            <button class="btn btn-light" id="restoreData" hidden>Restore saved data</button>
+            <span role="status" id="loadingNote"></span>
+          </div>
+        </details>
+        <div class="table-wrap">
+          <table class="series-list" aria-label="North Korea health indicator catalog">
+            <thead><tr>
+              <th>Indicator and code</th><th>Source</th><th>Sex</th>
+              <th>Latest value</th><th>Unit</th><th>Coverage</th><th>Explore</th>
+            </tr></thead>
+            <tbody id="indicatorTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-title">North Korea Health Data Hub | IHSAK, Korea University</div>
+    <div>Providers may share underlying data. Check definitions, populations and years before comparing series. <a href="methods.html" class="text-link">Methods and sources</a></div>
+  </div>
+</footer>
+<script src="assets/js/catalog.js"></script>
+<script src="hub-data.js"></script>
+<script src="topics.js"></script>
+</body></html>
