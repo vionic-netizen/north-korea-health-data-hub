@@ -1,4 +1,4 @@
-/* Shared catalog and ten topic views. All series are local until a user requests a refresh. */
+/* Shared catalog and topic views. All series are local until a user requests a refresh. */
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -18,7 +18,7 @@
   const selector = byId('indicatorSelect');
   const catalog = byId('indicatorTableBody');
   const plot = byId('indicatorChart');
-  const topicName = id => getCategory(id)?.title || id;
+  const topicName = id => data['topics.json']?.[id] || getCategory(id)?.title || id;
   const explorer = s => 'explorer.html?indicator=' + encodeURIComponent(s.id);
   const numeric = Number.isFinite;
   const count = n => n.toLocaleString('en-US');
@@ -51,7 +51,17 @@
   fillFilter('sourceFilter', saved.map(s => s.provider));
   fillFilter('sexFilter', saved.map(s => s.sex));
 
-  function render() {
+  const wanted = new URLSearchParams(location.search).get('source');
+  if (saved.some(s => s.provider === wanted)) byId('sourceFilter').value = wanted;
+  const period = (s,y) => y && s.period_years===3 ? (y-1)+'–'+(y+1) : y;
+  const more=document.createElement('button');
+  more.type='button';more.className='btn btn-light';more.style.marginTop='16px';more.hidden=true;
+  catalog.closest('.table-wrap').after(more);
+  let pageSize=60;
+  more.onclick=()=>{const current=pageSize;pageSize+=60;render(true);catalog.rows[current]?.querySelector('button')?.focus();};
+  function render(continued) {
+    if(continued!==true) pageSize=60;
+    more.hidden=true;
     const series = saved.map(s => active.get(s.id) || s);
     const sum = list => list.reduce((total,s) => total + s.data.length,0);
     set('categoryIndicatorCount', count(series.length));
@@ -83,7 +93,10 @@
       catalog.innerHTML = '<tr><td colspan="7">No matching indicators. Reset the filters or change the search terms.</td></tr>';
       return;
     }
-    catalog.innerHTML = filtered.map(s => {
+    const pending=filtered.length-pageSize;
+    more.hidden=pending<=0;
+    more.textContent='Show '+Math.min(60,Math.max(0,pending))+' more series ('+Math.max(0,pending)+' remaining)';
+    catalog.innerHTML = filtered.slice(0,pageSize).map(s => {
       const row = last(s.data);
       const years = s.data.length;
       const scope = !category ? '<small>' + escape(topicName(s.category)) + '</small>' : '';
@@ -91,7 +104,7 @@
         '<button type="button">' + escape(s.name) + '</button><small class="code">' + escape(s.code) + '</small></td>' +
         '<td data-label="Source">' + escape(s.provider) + (active.has(s.id) ? '<small>Refreshed</small>' : '') + '</td>' +
         '<td data-label="Sex">' + escape(s.sex) + '</td>' +
-        '<td data-label="Latest value"><strong>' + format(row?.[1]) + '</strong><small>' + (row?.[0] ?? '') + '</small></td>' +
+        '<td data-label="Latest value"><strong>' + format(row?.[1]) + '</strong><small>' + (period(s,row?.[0]) ?? '') + '</small></td>' +
         '<td data-label="Unit">' + escape(s.unit) + '</td>' +
         '<td class="numbers" data-label="Coverage">' + (years ? coverage(s.data) + '<small>' + years + (years === 1 ? ' year' : ' years') + '</small>' : '<span class="status none">No data</span>') + '</td>' +
         '<td data-label="Explorer"><a class="text-link" href="' + escape(explorer(s)) + '" aria-label="Open ' + escape([s.name,s.provider,s.sex].join(', ')) + ' in the data explorer">Open ↗</a></td></tr>';
@@ -105,7 +118,7 @@
     const row = last(series.data);
     const meta = attr(row);
     set('chartTitle',series.name);
-    set('selectedMeta',[series.provider,series.sex,row && 'Latest ' + row[0],active.has(series.id) && 'Refreshed'].filter(Boolean).join(' · '));
+    set('selectedMeta',[series.provider,series.sex,row && (series.category==='projections'?'Medium projection ':'Latest ') + period(series,row[0]),active.has(series.id) && 'Refreshed'].filter(Boolean).join(' · '));
     set('selectedValue',row ? format(row[1]) : 'No data');
     set('selectedUnit',series.unit);
     set('selectedBounds',bounds(row));
@@ -113,14 +126,14 @@
     set('explorerLink',active.has(series.id) ? 'Open saved series in data explorer ↗' : 'Open in data explorer ↗');
     byId('annualDetails').hidden = !row;
     byId('annualRows').innerHTML = [...series.data].reverse().map(r =>
-      '<tr><th scope="row">' + r[0] + '</th><td>' + format(r[1]) + '</td><td>' +
+      '<tr><th scope="row">' + period(series,r[0]) + '</th><td>' + format(r[1]) + '</td><td>' +
       format(r[2]) + '</td><td>' + format(r[3]) + '</td></tr>').join('');
     const specs = [
       ['Code',series.code], ['Dataset',series.dataset], ['Producer',series.producer],
       ['Population',series.population], ['Estimate type',series.estimate_type],
       ['Latest source',meta.DATA_SOURCE],['Latest status',meta['Observation Status']],
       ['Release',series.release], ['Retrieved',series.retrieved_at],
-      ['Definition',series.note], ['Series note',meta.SERIES_FOOTNOTE], ['Latest note',meta.OBS_FOOTNOTE],
+      ['Definition',series.note], ['Reuse',series.license], ['Licence',series.license_url], ['Series note',meta.SERIES_FOOTNOTE], ['Latest note',meta.OBS_FOOTNOTE],
       ['Data link',sourceUrl(series,row)],['Documentation',series.documentation || series.methods_url],
       ...Object.entries(series.source_by_year || {}).map(([year,url]) => [year + ' source',url]),
       ['Latest source link',meta.SOURCE_LINK]
@@ -191,7 +204,7 @@
     const show = r => {
       byId('point').setAttribute('cx',x(r[0]));
       byId('point').setAttribute('cy',y(r[1]));
-      set('chartReadout',[r[0],format(r[1]),bounds(r)].filter(Boolean).join(' · '));
+      set('chartReadout',[period(selected,r[0]),format(r[1]),bounds(r)].filter(Boolean).join(' · '));
     };
     const chart = plot.firstElementChild;
     chart.onpointermove = chart.onpointerdown = e => {
@@ -200,21 +213,21 @@
     };
     chart.onpointerleave = () => show(last(rows));
     show(last(rows));
-    set('chartNote',[coverage(rows),rows.length + (rows.length === 1 ? ' observation' : ' observations'),
+    set('chartNote',[selected.period_years===3?'Three-year averages by midpoint':coverage(rows),rows.length + (rows.length === 1 ? ' observation' : ' observations'),
       hasBounds && 'Vertical bars show reported bounds',hasGaps && 'Gaps indicate missing years'].filter(Boolean).join(' · '));
   }
 
   function csv(list,filename) {
     const columns = ['country','country_code','year','category','indicator_code','indicator_name','value','unit','source','downloaded_at',
       'series_id','sex','lower_bound','upper_bound','producer','dataset','estimate_type','population','release','note','source_url','documentation',
-      'data_source','observation_status','series_footnote','observation_footnote','source_link','attributes_json'];
+      'data_source','observation_status','series_footnote','observation_footnote','source_link','attributes_json','reference_period','is_un_projection','license'];
     const lines = [columns.join(',')];
     const quote = val => '"' + String(val ?? '').replace(/"/g,'""') + '"';
     for (const s of list) for (const r of s.data) {
       const a = attr(r);
       lines.push(['North Korea',s.country,r[0],s.category,s.code,s.name,r[1],s.unit,s.provider,s.retrieved_at,
         s.id,s.sex,r[2],r[3],s.producer,s.dataset,s.estimate_type,s.population,s.release,s.note,sourceUrl(s,r),s.documentation || s.methods_url,
-        a.DATA_SOURCE,a['Observation Status'] || a.OBS_STATUS,a.SERIES_FOOTNOTE,a.OBS_FOOTNOTE,a.SOURCE_LINK,JSON.stringify(a)
+        a.DATA_SOURCE,a['Observation Status'] || a.OBS_STATUS || s.estimate_type,a.SERIES_FOOTNOTE,a.OBS_FOOTNOTE,a.SOURCE_LINK,JSON.stringify(a),a.REF_PERIOD||r[0],Number(s.category==='projections'),s.license
       ].map(quote).join(','));
     }
     const url = URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
@@ -275,7 +288,7 @@
   controls.forEach(el => el.onchange = render);
   byId('resetFilters').onclick = () => {
     controls.forEach(el => el.selectedIndex = 0);
-    byId('searchInput').value = '';
+    byId('searchInput').value = '';if((wanted || requested) && location.protocol!=='file:') history.replaceState(null,'',location.pathname);
     selected = null;
     render();
   };

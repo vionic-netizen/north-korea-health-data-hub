@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><link rel="stylesheet" href="assets/css/style.css"/><link rel="stylesheet" href="topics.css?v=20261216b"/><title>North Korea population projections to 2050 | IHSAK</title>
+<meta name="description" content="North Korea population projections to 2050. UN medium scenario for 2024–2050, including ageing, mortality, fertility and the working-age population. View sources and download data."><link rel="canonical" href="https://vionic-netizen.github.io/north-korea-health-data-hub/projections.html">
+<meta property="og:url" content="https://vionic-netizen.github.io/north-korea-health-data-hub/projections.html"><meta property="og:type" content="website">
+<meta property="og:site_name" content="North Korea Health Data Hub"><meta property="og:title" content="North Korea population projections to 2050 | IHSAK">
+<meta property="og:description" content="North Korea population projections to 2050. UN medium scenario for 2024–2050, including ageing, mortality, fertility and the working-age population. View sources and download data."><meta name="twitter:card" content="summary">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"North Korea Health Data Hub","item":"https://vionic-netizen.github.io/north-korea-health-data-hub/"},{"@type":"ListItem","position":2,"name":"Population Projections","item":"https://vionic-netizen.github.io/north-korea-health-data-hub/projections.html"}]}]}</script></head><body data-category="projections"><header class="site-header"><div class="container">
+<nav class="nav">
+  <a class="brand" href="index.html">North Korea Health Data Hub <span>IHSAK · Korea University</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a><a href="all-indicators.html">All indicators</a><a href="explorer.html">Data explorer</a><a href="methods.html">Methods</a><a href="about.html">About</a>
+  </div>
+</nav>
+<div class="page-title" style="color:white;"><div class="breadcrumb" style="color:rgba(255,255,255,.72);"><a href="index.html">Home</a> / <span id="breadcrumbCurrent">Population Projections</span></div><h1 id="categoryTitle">North Korea population projections to 2050</h1><p id="categoryDescription" style="color:rgba(255,255,255,.86);">UN medium scenario for 2024–2050, including ageing, mortality, fertility and the working-age population.</p></div></div></header>
+<main class="main">
+  <div class="container">
+    <section class="topic-brief" aria-label="Selected statistics for North Korea"><p>The UN medium scenario projects that more than one in five people in North Korea will be aged 65 or older in 2050. World Population Prospects 2024 treats 2024 onward as projections, with historical estimates ending in 2023.</p><ul><li><a href="explorer.html?indicator=wpp%3APOP_MED%3A_T&amp;compare="><span class="brief-label">Projected midyear population</span><span class="brief-number"><strong>25,787,127</strong> people</span><small>2050 · UN World Population Prospects 2024</small></a></li><li><a href="explorer.html?indicator=wpp%3ASH65_MED%3A_T&amp;compare="><span class="brief-label">Projected share aged 65+</span><span class="brief-number"><strong>21.41%</strong> </span><small>2050 · IHSAK from UN WPP 2024</small></a></li><li><a href="explorer.html?indicator=wpp%3ALEX_MED%3A_T&amp;compare="><span class="brief-label">Projected life expectancy at birth</span><span class="brief-number"><strong>77.05</strong> years</span><small>2050 · UN World Population Prospects 2024</small></a></li></ul></section>
+<noscript>Enable JavaScript to view the saved series and download the data.</noscript>
+    <p id="dataError" role="alert" hidden></p>
+    <div id="topicContent" hidden>
+      <section class="summary" aria-label="North Korea coverage before filtering">
+        <div><strong id="categoryIndicatorCount"></strong>Series in catalog</div>
+        <div><strong id="availableCount"></strong>With PRK values</div>
+        <div><strong id="observationCount"></strong>Projected values</div>
+        <div><strong id="providerCount"></strong>Providers</div>
+      </section>
+      
+      <section id="explorer" aria-label="Search and view indicators">
+        <div class="filters">
+          <label class="query">Search<input type="search" class="input" id="searchInput" placeholder="Indicator, code or unit"></label>
+          
+          <label>Source<select id="sourceFilter"><option value="">All sources</option></select></label>
+          <label>Sex<select id="sexFilter"><option value="">All groups</option></select></label>
+          <label>Coverage<select id="statusFilter">
+            <option value="all">Any coverage</option>
+            <option value="data">Any data</option>
+            <option value="available">5+ years</option>
+            <option value="limited">1–4 years</option>
+            <option value="none">No data</option>
+          </select></label>
+          <button class="clear" id="resetFilters">Reset</button>
+        </div>
+        <div class="results-head">
+          <span role="status" id="resultsCount"></span>
+          <div class="actions">
+            <button class="btn btn-light" id="catalogDownload">Catalog JSON</button>
+            <button class="btn btn-panel" id="filteredDownload">Download filtered CSV</button>
+          </div>
+        </div>
+        <div id="selection" class="card">
+          <label for="indicatorSelect">Selected series</label>
+          <select id="indicatorSelect"></select>
+          <div class="focus-grid">
+            <div class="reading">
+              <div id="selectedMeta"></div>
+              <h2 id="chartTitle"></h2>
+              <div id="selectedValue" class="stat-value"></div>
+              <div id="selectedUnit"></div>
+              <p id="selectedBounds"></p>
+              <a id="explorerLink" class="text-link">Open in data explorer ↗</a>
+            </div>
+            <div class="plot">
+              <div id="chartReadout"></div>
+              <div id="indicatorChart"></div>
+              <div class="stat-note" id="chartNote"></div>
+            </div>
+          </div>
+          <details id="seriesDetails">
+            <summary>Source and definitions</summary>
+            <dl id="metadata"></dl>
+          </details>
+          <details id="annualDetails">
+            <summary>Values and bounds by period</summary>
+            <button class="btn btn-light" id="singleDownload">Download this series CSV</button>
+            <div class="annual-wrap">
+              <table aria-label="Annual observations for the selected series">
+                <thead><tr><th>Year</th><th>Value</th><th>Lower bound</th><th>Upper bound</th></tr></thead>
+                <tbody id="annualRows"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="catalog" aria-labelledby="tableTitle">
+        <h2 id="tableTitle">Indicator table</h2>
+        <p>Select a row to view its trend. Coverage shows the first and last years with data. Some years may be missing. A dash means the value is unavailable. A zero is a recorded value.</p>
+        <details id="refreshOptions">
+          <summary>Check the World Bank API for updates</summary>
+          <p>Refresh all World Bank series on this page for this session only. Successful responses with values replace the saved series here. Empty or failed responses leave the saved values in place. Other sources and the data explorer keep their saved data.</p>
+          <div class="actions">
+            <button class="btn btn-light" id="refreshWB">Refresh World Bank data</button>
+            <button class="btn btn-light" id="restoreData" hidden>Restore saved data</button>
+            <span role="status" id="loadingNote"></span>
+          </div>
+        </details>
+        <div class="table-wrap">
+          <table class="series-list" aria-label="North Korea health indicator catalog">
+            <thead><tr>
+              <th>Indicator and code</th><th>Source</th><th>Sex</th>
+              <th>Latest value</th><th>Unit</th><th>Coverage</th><th>Explore</th>
+            </tr></thead>
+            <tbody id="indicatorTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+<div class="container"><nav class="topic-links" aria-label="More topics"><span>More topics</span><a href="population.html">Population &amp; Demography</a><a href="mortality.html">Mortality &amp; Survival</a><a href="maternal-child.html">Maternal &amp; Child Health</a><a href="immunization.html">Immunization</a><a href="nutrition.html">Nutrition &amp; Food Security</a><a href="infectious.html">Infectious Diseases</a><a href="health-system.html">Health System Capacity</a><a href="expenditure.html">Health Expenditure</a><a href="wash.html">WASH &amp; Environment</a><a href="risk.html">Risk Factors</a><a href="burden.html">Disease Burden &amp; DALYs</a></nav></div></main>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-title">North Korea Health Data Hub | IHSAK, Korea University</div>
+    <div>Providers may share underlying data. Check definitions, populations and years before comparing series. <a href="methods.html" class="text-link">Methods and sources</a></div>
+  </div>
+</footer>
+<script src="assets/js/catalog.js"></script>
+<script src="hub-data.js?v=20261216b"></script>
+<script src="topics.js?v=20261216b"></script>
+</body></html>
